@@ -38,8 +38,14 @@ jobs:
       - name: Analyze
         run: flutter analyze --no-fatal-infos --no-fatal-warnings || true
 
-      - run: flutter build apk --release
+      -       - name: Build APK
+        run: |
+          set -o pipefail
+          flutter build apk --release 2>&1 | tee build.log
 
+      - name: Show errors
+        if: failure()
+        run: grep -n -B1 -A3 -E "Error|error:" build.log | head -80
       - uses: actions/upload-artifact@v4
         with:
           name: P10-Timer-APK
