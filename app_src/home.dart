@@ -7,6 +7,7 @@ import 'dart:ui' as ui;
 import 'package:crypto/crypto.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_blue_plus/flutter_blue_plus.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -68,7 +69,7 @@ class _HomeState extends State<Home> {
   }
 
   Future<void> _loadFont(Uint8List bytes) async {
-    final l = ui.FontLoader('UserFont');
+        final l = FontLoader('UserFont');
     l.addFont(Future.value(
         ByteData.view(bytes.buffer, bytes.offsetInBytes, bytes.length)));
     await l.load();
