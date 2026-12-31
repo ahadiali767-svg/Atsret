@@ -2,6 +2,7 @@ name: Build APK
 
 on:
   workflow_dispatch:
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -33,19 +34,30 @@ jobs:
           sed -i 's|<application|<uses-permission android:name="android.permission.BLUETOOTH_SCAN" android:usesPermissionFlags="neverForLocation"/>\n    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT"/>\n    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>\n    <uses-permission android:name="android.permission.BLUETOOTH" android:maxSdkVersion="30"/>\n    <uses-permission android:name="android.permission.BLUETOOTH_ADMIN" android:maxSdkVersion="30"/>\n    <application|' $M
           sed -i 's|android:label="[^"]*"|android:label="P10 Timer"|' $M
 
+      - name: Force compileSdk 36 for all plugins
+        run: |
+          mkdir -p ~/.gradle/init.d
+          cat > ~/.gradle/init.d/force_sdk.gradle <<'EOF'
+          allprojects {
+            afterEvaluate { p ->
+              if (p.hasProperty('android')) {
+                p.android.compileSdkVersion 36
+              }
+            }
+          }
+          EOF
+
       - run: flutter pub get
 
-      - name: Analyze
-        run: flutter analyze --no-fatal-infos --no-fatal-warnings || true
-
-      -       - name: Build APK
+      - name: Build APK
         run: |
           set -o pipefail
           flutter build apk --release 2>&1 | tee build.log
 
       - name: Show errors
         if: failure()
-        run: grep -n -B1 -A3 -E "Error|error:" build.log | head -80
+        run: grep -n -B1 -A6 -E "What went wrong|Error|error:" build.log | head -80
+
       - uses: actions/upload-artifact@v4
         with:
           name: P10-Timer-APK
